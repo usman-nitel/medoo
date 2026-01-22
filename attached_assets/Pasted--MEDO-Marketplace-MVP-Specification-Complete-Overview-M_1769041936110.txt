@@ -1,0 +1,308 @@
+# MEDO Marketplace — MVP Specification (Complete)
+
+## Overview
+MEDO is a multi-vendor e-commerce marketplace where:
+- Sellers upload products
+- Customers buy products directly from sellers
+- Sellers pay to promote products using paid ads (3 ad classes)
+
+---
+
+## User Roles
+
+### Customer (Buyer)
+- Browse products
+- Search products
+- View product details
+- Add products to cart
+- Checkout and pay
+- View order status and history
+
+### Seller (Business Owner)
+- Register and login
+- Create and manage products
+- Promote products using paid ads
+- View product sales
+- View ad and payment history
+
+### Admin
+- Manage sellers
+- Approve / suspend sellers
+- Manage products
+- Manage ads and pricing
+- View orders and platform revenue
+
+---
+
+## Core Features (MVP)
+
+### Authentication & Authorization
+- Seller signup/login (email + password)
+- Customer guest checkout OR signup/login
+- Admin login
+- Role-based access control (customer, seller, admin)
+- Password hashing
+- Protected routes (seller/admin dashboards)
+
+---
+
+## Seller Features
+
+### Seller Dashboard
+- Overview:
+  - Total products
+  - Active ads
+  - Total sales amount
+- Add product
+- Edit/delete product
+- Promote product
+- View orders related to seller
+- View ad & payment history
+
+---
+
+### Product Management
+Each product includes:
+- id
+- seller_id
+- name
+- description
+- price
+- stock_quantity
+- image_url
+- category (string)
+- is_active (boolean)
+- created_at
+- updated_at
+
+Rules:
+- Only seller can edit their products
+- Product must have stock > 0 to be purchasable
+- Admin can disable products
+
+---
+
+## Customer Features
+
+### Storefront
+- Home page
+- Product listing page
+- Product details page
+- Category filtering
+- Search products by name
+
+### Cart & Checkout
+- Add/remove items from cart
+- Update quantity
+- Cart stored in session or database
+- Checkout flow
+- Payment via Paystack / Flutterwave
+- Order confirmation page
+- Reduce product stock after successful payment
+
+---
+
+## Orders System
+
+### Order Rules
+- One order can contain products from multiple sellers
+- Each seller sees only their own order items
+- Order statuses:
+  - pending
+  - paid
+  - shipped
+  - completed
+  - cancelled
+
+---
+
+## Ads & Promotion System
+
+### Ad Classes (CLA)
+
+#### CLA_1 — Basic Boost
+- Appears in search results
+- Appears in category listings
+- Duration: 7 or 14 days
+- Lowest priority
+
+#### CLA_2 — Featured Product
+- Appears on homepage (featured section)
+- Priority in search and categories
+- Duration: 7, 14, or 30 days
+
+#### CLA_3 — Premium Spotlight
+- Appears in homepage hero/top banner
+- Highest priority in search
+- Highlighted with "Sponsored" badge
+- Larger product card
+- Duration: 7 or 30 days
+
+---
+
+### Ad Rules
+- Only one active ad per product
+- Ads activate immediately after successful payment
+- Ads expire automatically after end_date
+- Expired ads lose priority automatically
+- Sponsored products must still be active products
+
+---
+
+### Seller Ad Flow
+1. Seller selects a product
+2. Seller selects ad class (CLA_1, CLA_2, CLA_3)
+3. Seller selects duration
+4. System calculates price from ad_pricing table
+5. Seller completes payment
+6. Ad status becomes active
+
+---
+
+## Admin Controls (Ads)
+
+Admin can:
+- Set pricing per ad class and duration
+- Enable/disable ad classes
+- View active, expired, and upcoming ads
+- View total ad revenue
+- Manually deactivate ads if needed
+
+---
+
+## Database Schema (MVP)
+
+### Users
+- id
+- role (customer | seller | admin)
+- email
+- password_hash
+- is_active
+- created_at
+
+---
+
+### Products
+- id
+- seller_id
+- name
+- description
+- price
+- stock_quantity
+- category
+- image_url
+- is_active
+- created_at
+- updated_at
+
+---
+
+### Orders
+- id
+- customer_id
+- total_amount
+- status
+- payment_reference
+- created_at
+
+---
+
+### Order_Items
+- id
+- order_id
+- product_id
+- seller_id
+- quantity
+- price
+
+---
+
+### Ads
+- id
+- product_id
+- seller_id
+- ad_class (1 | 2 | 3)
+- start_date
+- end_date
+- status (active | expired)
+- amount_paid
+- created_at
+
+---
+
+### Ad_Pricing
+- id
+- ad_class
+- duration_days
+- price
+- is_active
+
+---
+
+### Payments
+- id
+- user_id
+- type (order | ad)
+- reference
+- amount
+- status
+- created_at
+
+---
+
+## Payment Logic
+
+- Customers pay sellers through Paystack / Flutterwave
+- Platform deducts service fee per order
+- Sellers pay platform for ads
+- Payment verification via webhook
+- Orders only confirmed after payment verification
+
+---
+
+## Pages (MVP)
+
+### Public Pages
+- /
+- /login
+- /signup
+- /products
+- /products/:id
+- /cart
+- /checkout
+
+### Seller Pages
+- /seller/dashboard
+- /seller/products
+- /seller/products/new
+- /seller/products/:id/edit
+- /seller/orders
+- /seller/ads
+- /seller/ads/new
+
+### Admin Pages
+- /admin/dashboard
+- /admin/products
+- /admin/sellers
+- /admin/ads
+- /admin/orders
+- /admin/pricing
+
+---
+
+## Tech Stack (Recommended)
+
+- Frontend: Next.js + Tailwind CSS
+- Backend: Node.js + Express OR Supabase
+- Database: PostgreSQL
+- Payments: Paystack (primary)
+- Hosting: Vercel (frontend), Railway / Render (backend)
+
+---
+
+## MVP Success Criteria
+
+- Sellers can upload and manage products
+- Customers can complete real purchases
+- Sellers can pay for ads and get visibility
+- Admin can control sellers, products, ads, and revenue
